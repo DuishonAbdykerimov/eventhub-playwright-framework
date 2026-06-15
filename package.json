@@ -8,7 +8,11 @@
     "test:api": "playwright test --project=api",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "docker:build": "docker compose build",
+    "docker:test": "docker compose run --rm playwright",
+    "docker:test:e2e": "docker compose run --rm playwright npx playwright test --project=chromium",
+    "docker:test:api": "docker compose run --rm playwright npx playwright test --project=api"
   },
   "keywords": ["playwright", "e2e", "api-testing", "automation", "qa"],
   "author": "",

@@ -75,6 +75,22 @@ npm run test:headed   # with browser visible
 npm run report        # open HTML report
 ```
 
+### Docker
+
+Run tests in an isolated container (no local Playwright install needed):
+
+```bash
+cp .env.example .env
+# Edit .env with your credentials
+
+npm run docker:build     # build image
+npm run docker:test      # run all tests
+npm run docker:test:e2e  # UI tests only
+npm run docker:test:api  # API tests only
+```
+
+Reports are saved to `./playwright-report` and `./test-results` on your machine.
+
 ### Test Scenarios
 
 | Type | Scenario |
@@ -119,6 +135,22 @@ npm run test:api      # только API
 npm run test:headed   # с браузером
 npm run report        # HTML-отчёт
 ```
+
+### Docker
+
+Запуск тестов в контейнере (без установки Playwright локально):
+
+```bash
+cp .env.example .env
+# Укажи credentials в .env
+
+npm run docker:build     # собрать образ
+npm run docker:test      # все тесты
+npm run docker:test:e2e  # только UI
+npm run docker:test:api  # только API
+```
+
+Отчёты сохраняются в `./playwright-report` и `./test-results` на твоём компьютере.
 
 ### Переменные окружения
 
