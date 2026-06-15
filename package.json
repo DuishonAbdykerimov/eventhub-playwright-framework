@@ -1,0 +1,22 @@
+{
+  "name": "eventhub-playwright-framework",
+  "version": "1.0.0",
+  "description": "E2E + API test automation framework for EventHub (Playwright, POM, hybrid testing)",
+  "scripts": {
+    "test": "playwright test",
+    "test:e2e": "playwright test --project=chromium",
+    "test:api": "playwright test --project=api",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "keywords": ["playwright", "e2e", "api-testing", "automation", "qa"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.1",
+    "dotenv": "^17.4.2"
+  }
+}
