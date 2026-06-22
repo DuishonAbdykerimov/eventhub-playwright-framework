@@ -9,18 +9,30 @@
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
+    "allure:generate": "allure generate allure-results -o allure-report --clean",
+    "allure:open": "allure open allure-report",
+    "allure:serve": "allure serve allure-results",
+    "test:allure": "playwright test && npm run allure:generate",
     "docker:build": "docker compose build",
     "docker:test": "docker compose run --rm playwright",
     "docker:test:e2e": "docker compose run --rm playwright npx playwright test --project=chromium",
     "docker:test:api": "docker compose run --rm playwright npx playwright test --project=api"
   },
-  "keywords": ["playwright", "e2e", "api-testing", "automation", "qa"],
+  "keywords": [
+    "playwright",
+    "e2e",
+    "api-testing",
+    "automation",
+    "qa"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.60.0",
     "@types/node": "^25.9.1",
+    "allure-commandline": "^2.43.0",
+    "allure-playwright": "^3.10.0",
     "dotenv": "^17.4.2"
   }
 }

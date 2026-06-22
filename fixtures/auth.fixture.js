@@ -14,4 +14,20 @@ const test = baseTest.extend({
     },
 });
 
+test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.project.name !== 'chromium') {
+        return;
+    }
+
+    try {
+        const screenshot = await page.screenshot({ fullPage: true });
+        await testInfo.attach('screenshot', {
+            body: screenshot,
+            contentType: 'image/png',
+        });
+    } catch {
+        // page may already be closed after failure
+    }
+});
+
 module.exports = { test, expect };

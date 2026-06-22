@@ -1,8 +1,11 @@
 # EventHub Playwright Test Framework
 
 ![Playwright Tests](https://github.com/DuishonAbdykerimov/eventhub-playwright-framework/actions/workflows/playwright.yml/badge.svg)
+[![Allure Report](https://img.shields.io/badge/Allure%20Report-GitHub%20Pages-blue)](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
 
 > E2E + API test automation framework for [EventHub](https://eventhub.rahulshettyacademy.com) — a practice application by Rahul Shetty Academy.
+
+**Live Allure Report:** [duishonabdykerimov.github.io/eventhub-playwright-framework](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
 
 ---
 
@@ -17,6 +20,7 @@ A Playwright-based test framework demonstrating real-world QA automation skills:
 - **Negative tests** — invalid login, unauthorized API access
 - **Custom fixtures** — auto-login via `loggedInPage`
 - **CI/CD** — GitHub Actions pipeline with HTML report artifacts
+- **Allure Reports** — screenshots attached to every E2E test, published to GitHub Pages
 - **Environment config** — credentials via `.env` (not hardcoded)
 
 ### Tech Stack
@@ -27,7 +31,8 @@ A Playwright-based test framework demonstrating real-world QA automation skills:
 | JavaScript (CommonJS) | Language |
 | Page Object Model | Test architecture |
 | dotenv | Environment variables |
-| GitHub Actions | CI pipeline |
+| Allure Report | Test reporting with screenshots |
+| GitHub Actions | CI pipeline + GitHub Pages |
 
 ### Project Structure
 
@@ -73,7 +78,22 @@ npm run test:e2e      # UI tests only
 npm run test:api      # API tests only
 npm run test:headed   # with browser visible
 npm run report        # open HTML report
+npm run test:allure   # run tests + generate Allure report
+npm run allure:open   # open Allure report locally
 ```
+
+### Allure Report
+
+Every E2E test attaches a full-page screenshot. After CI runs on `main`, the report is published to GitHub Pages.
+
+```bash
+npm run test:allure   # run tests and generate allure-report/
+npm run allure:open   # open report in browser
+```
+
+**Live report:** [duishonabdykerimov.github.io/eventhub-playwright-framework](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
+
+> Enable GitHub Pages: repo **Settings → Pages → Source: GitHub Actions**
 
 ### Docker
 
@@ -115,7 +135,7 @@ Reports are saved to `./playwright-report` and `./test-results` on your machine.
 - **Hybrid тесты** — сравнение данных UI и API
 - **Негативные тесты** — неверный логин, неавторизованный API
 - **Фикстуры** — автологин через `loggedInPage`
-- **CI/CD** — GitHub Actions + HTML-отчёты
+- **CI/CD** — GitHub Actions + HTML-отчёты + Allure на GitHub Pages
 - **Конфигурация через .env** — креды не в коде
 
 ### Быстрый старт
@@ -134,7 +154,13 @@ npm run test:e2e      # только UI
 npm run test:api      # только API
 npm run test:headed   # с браузером
 npm run report        # HTML-отчёт
+npm run test:allure   # тесты + Allure отчёт
+npm run allure:open   # открыть Allure локально
 ```
+
+**Allure отчёт онлайн:** [duishonabdykerimov.github.io/eventhub-playwright-framework](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
+
+> Включи GitHub Pages: **Settings → Pages → Source: GitHub Actions**
 
 ### Docker
 

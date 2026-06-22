@@ -16,9 +16,6 @@ test.describe('EventHub - Hybrid UI + API Tests', () => {
         console.log('🚀 Starting UI part...');
         await eventsPage.goToEvents();
 
-        const uiEventCount = await eventsPage.getEventCount();
-        console.log(`📊 UI: Найдено событий на странице = ${uiEventCount}`);
-
         console.log('🔗 Starting API part...');
 
         const apiResponse = await request.get(`${API_BASE_URL}/api/events`, {
@@ -32,6 +29,10 @@ test.describe('EventHub - Hybrid UI + API Tests', () => {
 
         const apiEventCount = apiBody.data?.length || 0;
         console.log(`📊 API: Найдено событий = ${apiEventCount}`);
+
+        await expect(eventsPage.eventCards).toHaveCount(apiEventCount, { timeout: 15000 });
+        const uiEventCount = await eventsPage.getEventCount();
+        console.log(`📊 UI: Найдено событий на странице = ${uiEventCount}`);
 
         expect(uiEventCount).toBe(apiEventCount);
         console.log('🎉 UI и API данные совпадают!');

@@ -12,7 +12,14 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  reporter: [
+    ['html', { open: 'never' }],
+    ['allure-playwright', {
+      resultsDir: 'allure-results',
+      detail: true,
+      suiteTitle: true,
+    }],
+  ],
 
   use: {
     baseURL: BASE_URL,
@@ -25,7 +32,10 @@ module.exports = defineConfig({
     {
       name: 'chromium',
       testIgnore: /.*\.api\.spec\.js/,
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        screenshot: 'on',
+      },
     },
     {
       name: 'api',
