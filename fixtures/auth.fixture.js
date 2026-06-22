@@ -8,7 +8,6 @@ const test = baseTest.extend({
     },
 
     loggedInPage: async ({ page, poManager }, use) => {
-        console.log('🔑 Performing auto login...');
         await poManager.getLoginPage().login(TEST_USER.email, TEST_USER.password);
         await use(page);
     },

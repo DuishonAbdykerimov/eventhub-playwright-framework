@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Product defects",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*AssertionError.*|.*expect.*|.*Timeout.*"
+  },
+  {
+    "name": "Test defects",
+    "matchedStatuses": ["broken"],
+    "messageRegex": ".*"
+  },
+  {
+    "name": "Known issues",
+    "matchedStatuses": ["failed", "broken"],
+    "traceRegex": ".*flaky.*"
+  },
+  {
+    "name": "Ignored tests",
+    "matchedStatuses": ["skipped"]
+  },
+  {
+    "name": "API errors",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*401.*|.*400.*|.*403.*|.*Unauthorized.*"
+  }
+]

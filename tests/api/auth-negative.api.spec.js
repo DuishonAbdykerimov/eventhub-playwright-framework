@@ -1,9 +1,22 @@
 const { test, expect } = require('@playwright/test');
+const { suiteMeta } = require('../../utils/allure.helper');
 const { TEST_USER } = require('../../utils/env.config');
 
-test.describe('EventHub API - Negative Tests', () => {
+test.describe('EventHub — Negative API', () => {
 
-    test('POST /api/auth/login - неверный пароль возвращает 400', async ({ request }) => {
+    test.beforeEach(async () => {
+        await suiteMeta({
+            epic: 'Authentication',
+            feature: 'REST API Security',
+            layer: 'api',
+            severity: 'normal',
+            tags: ['negative'],
+        });
+    });
+
+    test('POST /api/auth/login — invalid password returns 400', {
+        tag: ['@negative'],
+    }, async ({ request }) => {
         const response = await request.post('/api/auth/login', {
             data: {
                 email: TEST_USER.email,
@@ -18,7 +31,9 @@ test.describe('EventHub API - Negative Tests', () => {
         expect(body.error).toContain('Invalid email or password');
     });
 
-    test('GET /api/events - без токена возвращает 401', async ({ request }) => {
+    test('GET /api/events — no token returns 401', {
+        tag: ['@negative'],
+    }, async ({ request }) => {
         const response = await request.get('/api/events');
 
         expect(response.status()).toBe(401);
@@ -28,11 +43,11 @@ test.describe('EventHub API - Negative Tests', () => {
         expect(body.error).toBe('Unauthorized');
     });
 
-    test('GET /api/bookings - невалидный токен возвращает 401', async ({ request }) => {
+    test('GET /api/bookings — invalid token returns 401', {
+        tag: ['@negative'],
+    }, async ({ request }) => {
         const response = await request.get('/api/bookings', {
-            headers: {
-                Authorization: 'Bearer invalid-token',
-            },
+            headers: { Authorization: 'Bearer invalid-token' },
         });
 
         expect(response.status()).toBe(401);

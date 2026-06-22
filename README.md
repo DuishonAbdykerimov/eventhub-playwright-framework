@@ -1,196 +1,263 @@
+<div align="center">
+
 # EventHub Playwright Test Framework
 
-![Playwright Tests](https://github.com/DuishonAbdykerimov/eventhub-playwright-framework/actions/workflows/playwright.yml/badge.svg)
-[![Allure Report](https://img.shields.io/badge/Allure%20Report-GitHub%20Pages-blue)](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
+**Production-ready E2E + API automation framework** built with Playwright, Page Object Model, Allure, Docker & GitHub Actions.
 
-> E2E + API test automation framework for [EventHub](https://eventhub.rahulshettyacademy.com) — a practice application by Rahul Shetty Academy.
+[![Playwright Tests](https://github.com/DuishonAbdykerimov/eventhub-playwright-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/DuishonAbdykerimov/eventhub-playwright-framework/actions/workflows/playwright.yml)
+[![Allure Report](https://img.shields.io/badge/Allure%20Report-Live-00bcd4?style=flat&logo=allure&logoColor=white)](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
+[![Playwright](https://img.shields.io/badge/Playwright-1.60-2EAD33?style=flat&logo=playwright&logoColor=white)](https://playwright.dev/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker&logoColor=white)](./docker-compose.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live Allure Report:** [duishonabdykerimov.github.io/eventhub-playwright-framework](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
+[Live Allure Report](https://duishonabdykerimov.github.io/eventhub-playwright-framework/) · [EventHub App](https://eventhub.rahulshettyacademy.com) · [API Docs](https://api.eventhub.rahulshettyacademy.com/api/docs)
+
+</div>
 
 ---
 
-## EN — Overview
+## Overview
 
-A Playwright-based test framework demonstrating real-world QA automation skills:
+End-to-end test automation framework for [**EventHub**](https://eventhub.rahulshettyacademy.com) — a practice application by Rahul Shetty Academy. Designed to demonstrate **Middle+/Senior QA Automation** competencies: scalable architecture, hybrid UI+API testing, CI/CD, containerization, and rich reporting.
 
-- **Page Object Model** with `BasePage`, `POManager`, and reusable page classes
-- **E2E tests** — login, booking, My Bookings, Admin events
-- **API tests** — JWT authentication, events & bookings endpoints
-- **Hybrid tests** — UI vs API data validation
-- **Negative tests** — invalid login, unauthorized API access
-- **Custom fixtures** — auto-login via `loggedInPage`
-- **CI/CD** — GitHub Actions pipeline with HTML report artifacts
-- **Allure Reports** — screenshots attached to every E2E test, published to GitHub Pages
-- **Environment config** — credentials via `.env` (not hardcoded)
+### Key Features
 
-### Tech Stack
+| Area | Implementation |
+|------|----------------|
+| **Architecture** | Page Object Model, `BasePage`, `POManager`, custom fixtures |
+| **Test types** | E2E UI · REST API · Hybrid (UI ↔ API validation) · Negative |
+| **Reporting** | Playwright HTML + **Allure** (screenshots, categories, environment info) |
+| **CI/CD** | GitHub Actions → tests → Allure → **GitHub Pages** |
+| **Docker** | Isolated test runs via `Dockerfile` + `docker-compose` |
+| **Config** | `.env` driven — no hardcoded credentials in tests |
+| **Best practices** | Auto-waiting, role-based locators, `data-testid`, retries in CI |
 
-| Tool | Purpose |
-|------|---------|
-| Playwright | E2E + API testing |
-| JavaScript (CommonJS) | Language |
-| Page Object Model | Test architecture |
-| dotenv | Environment variables |
-| Allure Report | Test reporting with screenshots |
-| GitHub Actions | CI pipeline + GitHub Pages |
+---
 
-### Project Structure
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Test Layer                           │
+│  tests/e2e/          tests/api/         fixtures/           │
+│  (UI, Hybrid)        (REST API)         (auth, screenshots) │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────────┐
+│                     Page Object Layer                       │
+│  POManager → LoginPage · EventsPage · BookingPage · ...     │
+│              BasePage (shared helpers)                        │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────────┐
+│                      Utils & Config                         │
+│  env.config · test-data · auth.helper · allure.helper       │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+         ┌─────────────────┴─────────────────┐
+         ▼                                   ▼
+   EventHub UI                         EventHub API
+ eventhub.rahulshettyacademy.com    api.eventhub.rahulshettyacademy.com
+```
+
+---
+
+## Project Structure
 
 ```
 eventhub-playwright-framework/
+├── .github/workflows/
+│   └── playwright.yml          # CI: tests → artifacts → Allure → GitHub Pages
+├── config/allure/
+│   └── categories.json         # Allure report categories
 ├── fixtures/
-│   └── auth.fixture.js       # loggedInPage + poManager fixtures
+│   └── auth.fixture.js         # loggedInPage, poManager, screenshots
 ├── pageobjects/
-│   ├── BasePage.js           # shared UI helpers
-│   ├── POManager.js          # page object factory
+│   ├── BasePage.js             # Reusable UI actions
+│   ├── POManager.js            # Page object factory
 │   ├── LoginPage.js
 │   ├── EventsPage.js
 │   ├── BookingPage.js
 │   ├── MyBookingsPage.js
 │   └── AdminEventsPage.js
 ├── tests/
-│   ├── api/                  # API tests (*.api.spec.js)
-│   └── e2e/                  # UI / hybrid tests
+│   ├── api/                    # *.api.spec.js
+│   └── e2e/                    # UI & hybrid specs
 ├── utils/
-│   ├── env.config.js         # env variables loader
-│   └── auth.helper.js        # JWT token helper
-├── .github/workflows/        # CI pipeline
+│   ├── env.config.js           # Environment loader
+│   ├── test-data.js            # Centralized test data
+│   ├── auth.helper.js          # JWT token helper
+│   └── allure.helper.js        # Allure labels & metadata
+├── global-setup.js             # Allure environment.properties
 ├── playwright.config.js
+├── Dockerfile
+├── docker-compose.yml
 └── .env.example
 ```
 
-### Getting Started
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 18+
+- npm 9+
+
+### 1. Clone & Install
 
 ```bash
-# 1. Clone & install
 git clone https://github.com/DuishonAbdykerimov/eventhub-playwright-framework.git
 cd eventhub-playwright-framework
 npm install
-npx playwright install
-
-# 2. Configure environment
-cp .env.example .env
-# Edit .env with your EventHub credentials
-
-# 3. Run tests
-npm test              # all tests
-npm run test:e2e      # UI tests only
-npm run test:api      # API tests only
-npm run test:headed   # with browser visible
-npm run report        # open HTML report
-npm run test:allure   # run tests + generate Allure report
-npm run allure:open   # open Allure report locally
+npx playwright install chromium
 ```
 
-### Allure Report
-
-Every E2E test attaches a full-page screenshot. After CI runs on `main`, the report is published to GitHub Pages.
-
-```bash
-npm run test:allure   # run tests and generate allure-report/
-npm run allure:open   # open report in browser
-```
-
-**Live report:** [duishonabdykerimov.github.io/eventhub-playwright-framework](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
-
-> Enable GitHub Pages: repo **Settings → Pages → Source: GitHub Actions**
-
-### Docker
-
-Run tests in an isolated container (no local Playwright install needed):
+### 2. Configure Environment
 
 ```bash
 cp .env.example .env
-# Edit .env with your credentials
-
-npm run docker:build     # build image
-npm run docker:test      # run all tests
-npm run docker:test:e2e  # UI tests only
-npm run docker:test:api  # API tests only
 ```
 
-Reports are saved to `./playwright-report` and `./test-results` on your machine.
+Edit `.env` with your EventHub practice account credentials.
 
-### Test Scenarios
+### 3. Run Tests
 
-| Type | Scenario |
-|------|----------|
-| E2E | Full flow: Login → Events → Book → Admin |
-| E2E | My Bookings → View Details |
-| E2E | Booking with 2 tickets + total amount check |
-| E2E | Invalid login (negative) |
-| API | GET /api/events, GET /api/bookings |
-| API | Invalid credentials, missing/invalid token (negative) |
-| Hybrid | Compare event count: UI vs API |
+```bash
+npm test                 # all tests (E2E + API)
+npm run test:e2e         # UI tests only
+npm run test:api         # API tests only
+npm run test:smoke       # smoke suite (@smoke tag)
+npm run test:headed      # visible browser
+npm run test:allure      # tests + generate Allure report
+npm run allure:open      # open Allure locally
+```
 
 ---
 
-## RU — Обзор
+## Environment Variables
 
-Фреймворк автоматизации на Playwright для демонстрации навыков QA:
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `BASE_URL` | UI application URL | `https://eventhub.rahulshettyacademy.com` |
+| `API_BASE_URL` | API base URL | `https://api.eventhub.rahulshettyacademy.com` |
+| `TEST_EMAIL` | Test user email | — |
+| `TEST_PASSWORD` | Test user password | — |
+| `TEST_CUSTOMER_NAME` | Booking form name | `Duishon Abdykerimov` |
+| `TEST_CUSTOMER_PHONE` | Booking form phone | `+996704084169` |
 
-- **Page Object Model** — `BasePage`, `POManager`, переиспользуемые page-классы
-- **E2E тесты** — логин, бронирование, My Bookings, Admin
-- **API тесты** — JWT-авторизация, events & bookings
-- **Hybrid тесты** — сравнение данных UI и API
-- **Негативные тесты** — неверный логин, неавторизованный API
-- **Фикстуры** — автологин через `loggedInPage`
-- **CI/CD** — GitHub Actions + HTML-отчёты + Allure на GitHub Pages
-- **Конфигурация через .env** — креды не в коде
+> Credentials are never committed. Use `.env` locally and GitHub Secrets in CI.
 
-### Быстрый старт
+---
 
-```bash
-git clone https://github.com/DuishonAbdykerimov/eventhub-playwright-framework.git
-cd eventhub-playwright-framework
-npm install
-npx playwright install
+## Test Coverage
 
-cp .env.example .env
-# Укажи свои credentials в .env
+| Tag | Type | Scenario |
+|-----|------|----------|
+| `@smoke` | E2E | Login → Events → Book event |
+| `@smoke` | API | GET /api/events with JWT |
+| `@regression` | E2E | Full flow + Admin event creation |
+| `@regression` | E2E | My Bookings → View Details |
+| `@regression` | Hybrid | UI event count vs API response |
+| `@negative` | E2E | Invalid login, empty credentials |
+| `@negative` | API | Wrong password, missing/invalid token |
 
-npm test              # все тесты
-npm run test:e2e      # только UI
-npm run test:api      # только API
-npm run test:headed   # с браузером
-npm run report        # HTML-отчёт
-npm run test:allure   # тесты + Allure отчёт
-npm run allure:open   # открыть Allure локально
-```
+---
 
-**Allure отчёт онлайн:** [duishonabdykerimov.github.io/eventhub-playwright-framework](https://duishonabdykerimov.github.io/eventhub-playwright-framework/)
+## Reporting
 
-> Включи GitHub Pages: **Settings → Pages → Source: GitHub Actions**
+### Allure Report
 
-### Docker
-
-Запуск тестов в контейнере (без установки Playwright локально):
+- Full-page **screenshots** on every E2E test
+- **Environment info**: browser, URLs, CI/local, Node version
+- **Categories**: Product defects, Test defects, Broken tests
+- **Epic / Feature / Story** labels per test suite
 
 ```bash
-cp .env.example .env
-# Укажи credentials в .env
-
-npm run docker:build     # собрать образ
-npm run docker:test      # все тесты
-npm run docker:test:e2e  # только UI
-npm run docker:test:api  # только API
+npm run test:allure
+npm run allure:open
 ```
 
-Отчёты сохраняются в `./playwright-report` и `./test-results` на твоём компьютере.
+**Live report (CI):** https://duishonabdykerimov.github.io/eventhub-playwright-framework/
 
-### Переменные окружения
+> Enable once: **Repo Settings → Pages → Build and deployment → GitHub Actions**
 
-| Variable | Description |
-|----------|-------------|
-| `BASE_URL` | UI app URL |
-| `API_BASE_URL` | API app URL |
-| `TEST_EMAIL` | Test user email |
-| `TEST_PASSWORD` | Test user password |
+### Playwright HTML Report
+
+```bash
+npm run report
+```
+
+---
+
+## Docker
+
+Run the full suite without local Playwright installation:
+
+```bash
+cp .env.example .env
+
+npm run docker:build
+npm run docker:test          # all tests
+npm run docker:test:e2e      # UI only
+npm run docker:test:api      # API only
+```
+
+Reports are mounted to `./playwright-report` and `./test-results`.
+
+---
+
+## CI/CD Pipeline
+
+On every **push** and **pull request** to `main`:
+
+```
+┌──────────┐    ┌─────────────┐    ┌────────────────┐    ┌──────────────┐
+│  Checkout │ → │ npm ci +    │ → │ Run Playwright │ → │ Upload       │
+│           │    │ Playwright  │    │ (E2E + API)    │    │ artifacts    │
+└──────────┘    └─────────────┘    └────────────────┘    └──────┬───────┘
+                                                                   │
+                    ┌──────────────────────────────────────────────▼
+                    │  Generate Allure → Deploy to GitHub Pages (main only)
+                    └──────────────────────────────────────────────────────
+```
+
+GitHub Secrets (optional): `TEST_EMAIL`, `TEST_PASSWORD`
+
+---
+
+## Tech Stack
+
+| Tool | Purpose |
+|------|---------|
+| [Playwright](https://playwright.dev/) | E2E + API testing |
+| [Allure Report](https://allurereport.org/) | Rich test reporting |
+| [dotenv](https://github.com/motdotla/dotenv) | Environment management |
+| [Docker](https://www.docker.com/) | Containerized test execution |
+| [GitHub Actions](https://github.com/features/actions) | CI/CD + Pages deployment |
+
+---
+
+## RU — Кратко
+
+Фреймворк автоматизации для портфолио **Middle+/Senior QA**:
+
+- POM + фикстуры + hybrid UI/API тесты
+- Allure отчёты со скриншотами на GitHub Pages
+- Docker + GitHub Actions CI/CD
+- Негативные сценарии (UI + API)
+- Конфигурация через `.env`
+
+```bash
+cp .env.example .env && npm install && npx playwright install chromium
+npm test
+npm run test:allure && npm run allure:open
+```
 
 ---
 
 ## Author
 
-Portfolio project — QA Automation with Playwright.
+**Duishon Abdykerimov** — QA Automation Engineer
 
-**App under test:** [eventhub.rahulshettyacademy.com](https://eventhub.rahulshettyacademy.com)
+Portfolio project demonstrating production-level Playwright framework design.

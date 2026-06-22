@@ -1,52 +1,67 @@
 const { test, expect } = require('../../fixtures/auth.fixture');
-const { TEST_USER } = require('../../utils/env.config');
+const { suiteMeta } = require('../../utils/allure.helper');
+const { TEST_DATA } = require('../../utils/test-data');
 
-test('EventHub - Full Flow: Login → Events → Book Now', async ({ loggedInPage, poManager }) => {
+test.describe('EventHub — Full Booking Flow', () => {
 
-    const eventsPage = poManager.getEventsPage();
-    const bookingPage = poManager.getBookingPage();
-    const adminEventsPage = poManager.getAdminEventsPage();
-
-    await eventsPage.goToEvents();
-    await eventsPage.clickBookNowOnSecondEvent();
-
-    await bookingPage.fillBookingForm(
-        'Duishon Abdykerimov',
-        TEST_USER.email,
-        '+996704084169'
-    );
-    await bookingPage.confirmBooking();
-    await bookingPage.verifyBookingSuccess();
-
-    console.log('🎉 Полный тест бронирования успешно пройден!');
-
-    await adminEventsPage.goToAdminEvents();
-
-    const eventTitle = `Test Event ${Date.now()}`;
-    const futureDate = new Date();
-    futureDate.setMonth(futureDate.getMonth() + 3);
-
-    await adminEventsPage.addEvent({
-        title: eventTitle,
-        description: 'Test Description',
-        category: 'Conference',
-        city: 'Test City',
-        venue: 'Test Location',
-        dateTime: futureDate.toISOString().slice(0, 16),
-        price: 100,
-        seats: 100,
+    test.beforeEach(async () => {
+        await suiteMeta({
+            epic: 'Booking',
+            feature: 'End-to-End',
+            layer: 'e2e',
+            severity: 'critical',
+        });
     });
-    await adminEventsPage.verifyEventAdded(eventTitle);
-});
 
-test('EventHub - My Bookings → View Details', async ({ loggedInPage, poManager }) => {
+    test('Login → Events → Book → Admin', {
+        tag: ['@smoke', '@regression'],
+    }, async ({ loggedInPage, poManager }) => {
 
-    const myBookingsPage = poManager.getMyBookingsPage();
+        const eventsPage = poManager.getEventsPage();
+        const bookingPage = poManager.getBookingPage();
+        const adminEventsPage = poManager.getAdminEventsPage();
+        const { user, customer, event } = TEST_DATA;
 
-    await myBookingsPage.goToMyBookings();
-    await myBookingsPage.clickViewDetailsOnFirstBooking();
-    await myBookingsPage.verifyEventDetailsVisible();
-    await myBookingsPage.verifyBookingEventTitle('Hollywood Monsoon Night');
+        await eventsPage.goToEvents();
+        await eventsPage.clickBookNowOnSecondEvent();
 
-    console.log('🎉 My Bookings → View Details тест пройден успешно!');
+        await bookingPage.fillBookingForm(
+            customer.name,
+            user.email,
+            customer.phone,
+        );
+        await bookingPage.confirmBooking();
+        await bookingPage.verifyBookingSuccess();
+
+        await adminEventsPage.goToAdminEvents();
+
+        const eventTitle = `${event.titlePrefix} ${Date.now()}`;
+        const futureDate = new Date();
+        futureDate.setMonth(futureDate.getMonth() + 3);
+
+        await adminEventsPage.addEvent({
+            title: eventTitle,
+            description: event.description,
+            category: event.category,
+            city: event.city,
+            venue: event.venue,
+            dateTime: futureDate.toISOString().slice(0, 16),
+            price: event.price,
+            seats: event.seats,
+        });
+        await adminEventsPage.verifyEventAdded(eventTitle);
+    });
+
+    test('My Bookings → View Details', {
+        tag: ['@regression'],
+    }, async ({ loggedInPage, poManager }) => {
+
+        const myBookingsPage = poManager.getMyBookingsPage();
+        const { booking } = TEST_DATA;
+
+        await myBookingsPage.goToMyBookings();
+        await myBookingsPage.clickViewDetailsOnFirstBooking();
+        await myBookingsPage.verifyEventDetailsVisible();
+        await myBookingsPage.verifyBookingEventTitle(booking.eventTitlePart);
+    });
 });

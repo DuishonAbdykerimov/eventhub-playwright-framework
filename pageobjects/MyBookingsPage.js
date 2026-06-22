@@ -12,23 +12,19 @@ class MyBookingsPage {
     async goToMyBookings() {
         await this.myBookingsLink.first().click();
         await this.page.waitForLoadState('networkidle');
-        console.log('✅ Navigated to My Bookings page');
     }
 
     async clickViewDetailsOnFirstBooking() {
         await this.viewDetailsButtons.first().click();
         await this.page.waitForLoadState('networkidle');
-        console.log('✅ Clicked View Details on first booking');
     }
 
     async verifyEventDetailsVisible() {
         await expect(this.eventTitle).toBeVisible();
-        console.log('✅ Event Details page is visible');
     }
 
     async verifyBookingEventTitle(titlePart) {
         await expect(this.eventTitle).toContainText(titlePart);
-        console.log(`✅ Verified booking for event: ${titlePart}`);
     }
 }
 

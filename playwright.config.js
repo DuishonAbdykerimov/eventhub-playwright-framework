@@ -3,21 +3,30 @@ const { BASE_URL, API_BASE_URL } = require('./utils/env.config');
 
 module.exports = defineConfig({
   testDir: './tests',
-  timeout: 30 * 1000,
+  globalSetup: require.resolve('./global-setup'),
+  timeout: 60 * 1000,
   expect: {
-    timeout: 5000
+    timeout: 10_000,
   },
 
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 2 : undefined,
+
   reporter: [
-    ['html', { open: 'never' }],
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
     ['allure-playwright', {
       resultsDir: 'allure-results',
       detail: true,
       suiteTitle: true,
+      environmentInfo: {
+        framework: 'Playwright',
+        project: 'EventHub Test Framework',
+        base_url: BASE_URL,
+        api_url: API_BASE_URL,
+      },
     }],
   ],
 
@@ -25,7 +34,9 @@ module.exports = defineConfig({
     baseURL: BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'off',
+    video: 'retain-on-failure',
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
   },
 
   projects: [

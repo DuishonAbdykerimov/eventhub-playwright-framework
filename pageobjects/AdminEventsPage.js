@@ -19,7 +19,6 @@ class AdminEventsPage {
     async goToAdminEvents() {
         await this.page.goto(`${BASE_URL}/admin/events`);
         await this.titleInput.waitFor({ state: 'visible' });
-        console.log('✅ Navigated to Admin Events page');
     }
 
     async addEvent({ title, description, category, city, venue, dateTime, price, seats }) {
@@ -32,12 +31,10 @@ class AdminEventsPage {
         await this.priceInput.fill(String(price));
         await this.seatsInput.fill(String(seats));
         await this.addEventBtn.click();
-        console.log(`✅ Added event: ${title}`);
     }
 
     async verifyEventAdded(title) {
-        await expect(this.page.getByText(title)).toBeVisible({ timeout: 10000 });
-        console.log(`✅ Verified event "${title}" in the list`);
+        await expect(this.page.getByText(title)).toBeVisible({ timeout: 10_000 });
     }
 }
 

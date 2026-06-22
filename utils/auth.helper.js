@@ -11,7 +11,6 @@ async function getAuthToken(request) {
     const body = await response.json();
     expect(body.token).toBeDefined();
 
-    console.log('✅ Auth token received successfully');
     return body.token;
 }
 
