@@ -30,6 +30,7 @@ End-to-end test automation framework for [**EventHub**](https://eventhub.rahulsh
 | **CI/CD** | GitHub Actions → tests → Allure → **GitHub Pages** |
 | **Docker** | Isolated test runs via `Dockerfile` + `docker-compose` |
 | **Config** | `.env` driven — no hardcoded credentials in tests |
+| **Database** | MySQL cross-validation — API response vs `events` table |
 | **Best practices** | Auto-waiting, role-based locators, `data-testid`, retries in CI |
 
 ---
@@ -52,12 +53,13 @@ End-to-end test automation framework for [**EventHub**](https://eventhub.rahulsh
 ┌──────────────────────────▼──────────────────────────────────┐
 │                      Utils & Config                         │
 │  env.config · test-data · auth.helper · allure.helper       │
+│  db.helper (MySQL pool & queries)                           │
 └──────────────────────────┬──────────────────────────────────┘
                            │
-         ┌─────────────────┴─────────────────┐
-         ▼                                   ▼
-   EventHub UI                         EventHub API
- eventhub.rahulshettyacademy.com    api.eventhub.rahulshettyacademy.com
+         ┌─────────────────┼─────────────────┐
+         ▼                 ▼                 ▼
+   EventHub UI      EventHub API       MySQL Database
+ eventhub...        api.eventhub...    events table (optional)
 ```
 
 ---
@@ -87,7 +89,8 @@ eventhub-playwright-framework/
 │   ├── env.config.js           # Environment loader
 │   ├── test-data.js            # Centralized test data
 │   ├── auth.helper.js          # JWT token helper
-│   └── allure.helper.js        # Allure labels & metadata
+│   ├── allure.helper.js        # Allure labels & metadata
+│   └── db.helper.js            # MySQL connection pool & queries
 ├── global-setup.js             # Allure environment.properties
 ├── playwright.config.js
 ├── Dockerfile
@@ -145,8 +148,61 @@ npm run allure:open      # open Allure locally
 | `TEST_PASSWORD` | Test user password | — |
 | `TEST_CUSTOMER_NAME` | Booking form name | `Duishon Abdykerimov` |
 | `TEST_CUSTOMER_PHONE` | Booking form phone | `+996704084169` |
+| `DB_HOST` | MySQL host | — |
+| `DB_PORT` | MySQL port | `3306` |
+| `DB_USER` | MySQL username | — |
+| `DB_PASSWORD` | MySQL password | — |
+| `DB_NAME` | MySQL database name | — |
 
 > Credentials are never committed. Use `.env` locally and GitHub Secrets in CI.
+> Database tests are **skipped automatically** when `DB_*` variables are not set.
+
+---
+
+## Database Validation
+
+Three-layer data consistency checks across the EventHub stack:
+
+| Layer | Test | What is validated |
+|-------|------|-------------------|
+| **UI ↔ API** | `tests/e2e/eventhub-hybrid.spec.js` | Event card count on UI matches `GET /api/events` |
+| **API ↔ DB** | `tests/api/database-cross-check.api.spec.js` | API payload matches MySQL `events` table (count, title, price, seats, etc.) |
+
+Together these tests form a full **UI → API → Database** cross-check for production-level QA.
+
+### MySQL Setup
+
+1. **Install MySQL** locally ([MySQL Community Server](https://dev.mysql.com/downloads/mysql/) or Docker):
+
+```bash
+docker run -d --name eventhub-mysql \
+  -e MYSQL_ROOT_PASSWORD=root \
+  -e MYSQL_DATABASE=eventhub \
+  -p 3306:3306 \
+  mysql:8
+```
+
+2. **Import the EventHub schema** (provided in the RSA course materials or your backend `db.sql`).
+
+3. **Configure `.env`** with database credentials:
+
+```bash
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=root
+DB_NAME=eventhub
+```
+
+4. **Run the database cross-check test**:
+
+```bash
+npm run test:api -- tests/api/database-cross-check.api.spec.js
+```
+
+The test compares `id`, `title`, `category`, `city`, `venue`, `price`, `totalSeats`, `availableSeats`, and `eventDate` between the REST API and the `events` table.
+
+> **Note:** The hosted EventHub practice environment does not expose MySQL publicly. Database validation requires access to the backend database (local clone or course-provided credentials).
 
 ---
 
@@ -159,6 +215,7 @@ npm run allure:open      # open Allure locally
 | `@regression` | E2E | Full flow + Admin event creation |
 | `@regression` | E2E | My Bookings → View Details |
 | `@regression` | Hybrid | UI event count vs API response |
+| `@regression` | API | API event list vs MySQL `events` table |
 | `@negative` | E2E | Invalid login, empty credentials |
 | `@negative` | API | Wrong password, missing/invalid token |
 
@@ -233,6 +290,7 @@ GitHub Secrets (optional): `TEST_EMAIL`, `TEST_PASSWORD`
 | [Playwright](https://playwright.dev/) | E2E + API testing |
 | [Allure Report](https://allurereport.org/) | Rich test reporting |
 | [dotenv](https://github.com/motdotla/dotenv) | Environment management |
+| [mysql2](https://github.com/sidorares/node-mysql2) | MySQL driver for DB validation |
 | [Docker](https://www.docker.com/) | Containerized test execution |
 | [GitHub Actions](https://github.com/features/actions) | CI/CD + Pages deployment |
 
@@ -243,6 +301,7 @@ GitHub Secrets (optional): `TEST_EMAIL`, `TEST_PASSWORD`
 Фреймворк автоматизации для портфолио **Middle+/Senior QA**:
 
 - POM + фикстуры + hybrid UI/API тесты
+- **MySQL cross-check** — сверка API с таблицей `events`
 - Allure отчёты со скриншотами на GitHub Pages
 - Docker + GitHub Actions CI/CD
 - Негативные сценарии (UI + API)

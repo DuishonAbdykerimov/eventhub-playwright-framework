@@ -22,5 +22,10 @@
     "name": "API errors",
     "matchedStatuses": ["failed"],
     "messageRegex": ".*401.*|.*400.*|.*403.*|.*Unauthorized.*"
+  },
+  {
+    "name": "Database / SQL errors",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*MySQL.*|.*database.*|.*events table.*|.*DB\\..*"
   }
 ]

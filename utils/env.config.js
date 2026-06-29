@@ -8,4 +8,12 @@ const TEST_USER = {
     password: process.env.TEST_PASSWORD || 'learningDk123*',
 };
 
-module.exports = { BASE_URL, API_BASE_URL, TEST_USER };
+const DB_CONFIG = {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT) || 3306,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+};
+
+module.exports = { BASE_URL, API_BASE_URL, TEST_USER, DB_CONFIG };

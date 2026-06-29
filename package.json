@@ -36,5 +36,8 @@
     "allure-commandline": "^2.43.0",
     "allure-playwright": "^3.10.0",
     "dotenv": "^17.4.2"
+  },
+  "dependencies": {
+    "mysql2": "^3.22.5"
   }
 }

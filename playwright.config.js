@@ -1,5 +1,6 @@
 const { defineConfig, devices } = require('@playwright/test');
-const { BASE_URL, API_BASE_URL } = require('./utils/env.config');
+const { BASE_URL, API_BASE_URL, TEST_USER } = require('./utils/env.config');
+const { getDatabaseEnvironmentInfo } = require('./utils/allure.helper');
 
 module.exports = defineConfig({
   testDir: './tests',
@@ -24,8 +25,14 @@ module.exports = defineConfig({
       environmentInfo: {
         framework: 'Playwright',
         project: 'EventHub Test Framework',
+        browser: 'Chromium',
         base_url: BASE_URL,
         api_url: API_BASE_URL,
+        test_user: TEST_USER.email,
+        run_environment: process.env.CI ? 'CI (GitHub Actions)' : 'Local',
+        node_version: process.version,
+        os: process.platform,
+        ...getDatabaseEnvironmentInfo(),
       },
     }],
   ],
