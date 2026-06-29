@@ -35,6 +35,36 @@ End-to-end test automation framework for [**EventHub**](https://eventhub.rahulsh
 
 ---
 
+## Screenshots
+
+### UI Automation (EventHub)
+
+<p align="center">
+  <img src="docs/screenshots/eventhub-events.png" alt="EventHub Events page with event cards" width="900"/>
+  <br><em>Events page — search, filters, and Book Now flow (POM + fixtures)</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/eventhub-booking.png" alt="EventHub booking form" width="900"/>
+  <br><em>Booking page — form validation, ticket counter, total amount check</em>
+</p>
+
+### Allure Report (CI → GitHub Pages)
+
+<p align="center">
+  <img src="docs/screenshots/allure-overview.png" alt="Allure report overview dashboard" width="900"/>
+  <br><em>Live Allure dashboard — 12 tests, E2E + API suites, GitHub Actions executor</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/allure-environment.png" alt="Allure environment with MySQL metadata" width="700"/>
+  <br><em>Environment metadata — UI + API + MySQL validation layers</em>
+</p>
+
+> Refresh screenshots after major changes: `npm run screenshots:readme`
+
+---
+
 ## Architecture
 
 ```
@@ -68,6 +98,8 @@ End-to-end test automation framework for [**EventHub**](https://eventhub.rahulsh
 
 ```
 eventhub-playwright-framework/
+├── docs/
+│   └── screenshots/            # README portfolio screenshots
 ├── .github/workflows/
 │   └── playwright.yml          # CI: tests → artifacts → Allure → GitHub Pages
 ├── config/allure/
@@ -91,7 +123,9 @@ eventhub-playwright-framework/
 │   ├── auth.helper.js          # JWT token helper
 │   ├── allure.helper.js        # Allure labels & metadata
 │   └── db.helper.js            # MySQL connection pool & queries
-├── global-setup.js             # Allure environment.properties
+├── scripts/
+│   └── capture-readme-screenshots.js  # Regenerate README screenshots
+├── global-setup.js             # Allure categories setup
 ├── playwright.config.js
 ├── Dockerfile
 ├── docker-compose.yml

@@ -15,6 +15,7 @@
     "allure:open": "allure open allure-report",
     "allure:serve": "allure serve allure-results",
     "test:allure": "playwright test && npm run allure:generate",
+    "screenshots:readme": "node scripts/capture-readme-screenshots.js",
     "docker:build": "docker compose build",
     "docker:test": "docker compose run --rm playwright",
     "docker:test:e2e": "docker compose run --rm playwright npx playwright test --project=chromium",
